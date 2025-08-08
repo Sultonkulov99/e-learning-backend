@@ -1,0 +1,68 @@
+version: "3"
+
+services:
+  app:
+    container_name: "elearning_web_app"
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      PORT: ${PORT}
+      POSTGRES_HOST: postgres_db
+      REDIS_HOST: redis
+    ports:
+      - ${PORT}:${PORT}
+    depends_on:
+      - postgres_db
+      - redis
+    networks:
+      elearning_net:
+    volumes:
+      - "web_uploads:/usr/src/app/uploads"
+
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: "elearning_postgres_db"
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_TIMEZONE: "Asia/Tashkent"
+    ports:
+      - ${POSTGRES_PORT}:5432
+    volumes:
+      - "postgres_db:/var/lib/postgresql/data"
+    networks:
+      elearning_net:
+
+  redis:
+    image: "bitnami/redis:7.2"
+    container_name: "elearning_redis"
+    restart: unless-stopped
+    ports:
+      - ${REDIS_PORT}:${REDIS_PORT}
+    volumes:
+      - "redis:/bitnami/redis/data"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_DB: ${REDIS_DB}
+      REDIS_IO_THREADS: 4
+      REDIS_IO_THREADS_DO_READS: yes
+      REDIS_DISABLE_COMMANDS: FLUSHDB,FLUSHALL
+    networks:
+      elearning_net:
+
+volumes:
+  postgres_db:
+    driver: local
+  redis:
+    driver: local
+  web_uploads:
+    driver: local
+
+networks:
+  elearning_net:
+    driver: bridge

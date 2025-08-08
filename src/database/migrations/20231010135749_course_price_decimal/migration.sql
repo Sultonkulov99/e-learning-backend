@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "Course" ALTER COLUMN "price" SET DATA TYPE DECIMAL(65,30);
+
+-- AlterTable
+ALTER TABLE "PurchasedCourse" ALTER COLUMN "amount" SET DATA TYPE DECIMAL(65,30);
